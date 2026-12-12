@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 530" fill="none" role="presentation">
+  <defs>
+    <path id="arch" d="M104 450V257a226 226 0 0 1 452 0v193a18 18 0 0 0-18 18H122a18 18 0 0 0-18-18Z"/>
+    <clipPath id="arch-clip">
+      <use href="#arch"/>
+    </clipPath>
+    <radialGradient id="terracotta" cx=".5" cy=".38" r=".64">
+      <stop stop-color="#841f11"/>
+      <stop offset="1" stop-color="#240c0b"/>
+    </radialGradient>
+    <pattern id="ink-grain" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M1 2h1m3 3h1" stroke="#ffe7c0" stroke-opacity=".13"/>
+    </pattern>
+    <path id="ray" d="M330 268 304 -28h52Z"/>
+  </defs>
+
+  <use href="#arch" fill="url(#terracotta)" stroke="#ffd477" stroke-opacity=".64" stroke-width="2"/>
+  <g clip-path="url(#arch-clip)">
+    <g fill="#ffd477" opacity=".19">
+      <use href="#ray" transform="rotate(-84 330 268)"/>
+      <use href="#ray" transform="rotate(-63 330 268)"/>
+      <use href="#ray" transform="rotate(-42 330 268)"/>
+      <use href="#ray" transform="rotate(-21 330 268)"/>
+      <use href="#ray"/>
+      <use href="#ray" transform="rotate(21 330 268)"/>
+      <use href="#ray" transform="rotate(42 330 268)"/>
+      <use href="#ray" transform="rotate(63 330 268)"/>
+      <use href="#ray" transform="rotate(84 330 268)"/>
+    </g>
+    <path d="M104 268h452" stroke="#ffd477" stroke-opacity=".23"/>
+    <path d="M88 26h484v455H88z" fill="url(#ink-grain)"/>
+  </g>
+  <path d="M117 438V257a213 213 0 0 1 426 0v181a32 32 0 0 0-18 17H135a32 32 0 0 0-18-17Z"
+    stroke="#ffe7c0" stroke-opacity=".39"/>
+  <path d="M140 421h380m-380 16h380" stroke="#ffd477" stroke-opacity=".45" stroke-dasharray="2 5"/>
+  <path d="M80 468h33m434 0h33" stroke="#ffd477" stroke-opacity=".56"/>
+  <circle cx="80" cy="468" r="2.5" fill="#ffd477"/>
+  <circle cx="580" cy="468" r="2.5" fill="#ffd477"/>
+</svg>

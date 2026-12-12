@@ -8,34 +8,15 @@ const garamond = EB_Garamond({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Joel Kojo - THE GOAT",
-  description: "A tribute website showcasing Joel Kojo - The GOAT character. Fanmade by Zul Ilmi Ihsan. Experience the interactive character showcase with floating animations and modern design.",
-  keywords: ["Joel Kojo", "The GOAT", "character showcase", "tribute", "interactive", "animation"],
-  authors: [{ name: "Zul Ilmi Ihsan" }],
-  creator: "Zul Ilmi Ihsan",
-  openGraph: {
-    title: "Joel Kojo - The GOAT",
-    description: "A tribute website showcasing Joel Kojo - The GOAT character",
-    type: "website",
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Joel Kojo - The GOAT",
-    description: "A tribute website showcasing Joel Kojo - The GOAT character",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+const title = "Joel Kojo — The GOAT";
+const description =
+  "Poster interaktif buatan fans Indonesia untuk merayakan gol Joel Kojo di Piala Asia 2023.";
 
-export const viewport = {
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+export const metadata: Metadata = {
+  title,
+  description,
+  authors: [{ name: "Zul Ilmi Ihsan" }],
+  openGraph: { title, description, type: "website", locale: "id_ID" },
 };
 
 export default function RootLayout({
@@ -44,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="id">
       <body className={garamond.className}>{children}</body>
     </html>
   );

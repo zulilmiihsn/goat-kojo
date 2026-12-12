@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Joel Kojo — The GOAT
 
-## Getting Started
+Poster interaktif buatan fans Indonesia untuk merayakan gol Joel Kojo
+di Piala Asia 2023 yang ikut membantu Indonesia lolos ke babak 16 besar.
 
-First, run the development server:
+## Pengembangan
 
-```bash
+```sh
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000 untuk poster utama. Poster lawas tersedia di
+http://localhost:3000/lawas atau lewat Pengaturan. Ilustrasi kolase, termasuk
+turunan WebP 2×, latar, dan lettering SVG, ada di `public/poster/`.
+Untuk regenerasi turunan aset, jalankan `python scripts/prepare-poster-art.py`
+dengan Pillow terpasang.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Suara saat bola diklik adalah edit dari [highlight resmi AFC Asian Cup](https://www.youtube.com/watch?v=q6inMoI1SDE&t=179s).
+Kata “goal” dari komentar gol penyama kedudukan melawan Oman dipanjangkan dan disambung ke kalimat yang menyebut Kojo.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Label THE GOAT membuka cuplikan video gol dari [highlight resmi AFC Asian Cup](https://www.youtube.com/watch?v=q6inMoI1SDE&t=163s),
+dengan pilihan teks Bahasa Indonesia.
 
-## Learn More
+Jalankan `npm run lint` untuk mengecek kode dan `npm run build` untuk build produksi.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Ilustrasi ada di `public/`. `fire-motion.webp` dan `fire-still.webp` adalah
+versi ringan dan statis dari `fire.gif` asli. Poster memakai versi statis
+saat pengunjung menjeda animasi atau memilih reduced motion.

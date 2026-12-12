@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffe282"/>
+      <stop offset=".55" stop-color="#ffd15b"/>
+      <stop offset="1" stop-color="#ffb632"/>
+    </linearGradient>
+
+    <!-- Custom outlines, reused across the two lines. -->
+    <path id="j" d="M15 2H67L66 17H58L58 63C57 84 45 94 26 94 10 94 1 86 0 72L0 57 18 57 19 68C20 75 23 78 29 77 35 77 37 72 37 62V18H15Z"/>
+    <path id="o" fill-rule="evenodd" d="M37 0C62 0 76 17 76 46 76 75 62 94 37 94 13 94 0 77 0 48 0 18 14 0 37 0ZM38 16C28 16 24 26 24 47 24 68 28 78 37 78 47 78 52 67 52 46 52 26 48 16 38 16Z"/>
+    <path id="e" d="M0 2H68L68 28H52L48 17H29V39H43L45 33H57V61H45L43 54H29V76H50L54 64H70L68 92H0V77L8 76V18L0 16Z"/>
+    <path id="l" d="M0 2H42L41 17 30 18V76H48L53 62H69L67 92H0V77L8 76V18L0 16Z"/>
+    <path id="k" d="M0 2H36V16L29 18V39L49 17 44 16V2H76V17L68 19 49 42 70 75 78 77V92H43V77L47 76 34 56 29 62V77L36 78V92H0V77L8 76V18L0 16Z"/>
+
+    <g id="title">
+      <g transform="translate(12 27) skewY(-3.5)">
+        <use href="#j"/>
+        <use href="#o" x="76"/>
+        <use href="#e" x="164"/>
+        <use href="#l" x="246"/>
+      </g>
+      <g transform="translate(34 133) skewY(-3.5)">
+        <use href="#k"/>
+        <use href="#o" x="86"/>
+        <use href="#j" x="170"/>
+        <use href="#o" x="241"/>
+      </g>
+    </g>
+  </defs>
+
+  <use href="#title" fill="#6c1b0e" transform="translate(7 10)"/>
+  <use href="#title" fill="#c44b1b" transform="translate(4 6)"/>
+  <use href="#title" fill="url(#gold)"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 690">
+  <defs>
+    <linearGradient id="paper" x2=".12" y2="1">
+      <stop stop-color="#60170f"/>
+      <stop offset=".48" stop-color="#ad2c14"/>
+      <stop offset="1" stop-color="#52110d"/>
+    </linearGradient>
+    <pattern id="ink" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M1 2h1M5 7h1" stroke="#42100b" stroke-width=".9" stroke-linecap="round"/>
+    </pattern>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h480v690H0z"/>
+  <path fill="#d9401a" d="m0 108 80 19 64 28 72 15 66 21 198 1v218l-61-10-114-19-116-6L0 356z"/>
+  <path fill="#ff7624" d="m242 287 41-42L480 111v78l-141 63 141-30v39l-134 14 134 19v54l-167-43 167 94v23l-178-99 115 123-24 22-126-125 51 167-36-3-42-175-45 183-46-8 59-180-114 112-46 15 121-146L0 393v-37l175-60L0 325v-53l175-4L0 218v-54l190 74L56 134l68 15 93 84-34-97 47 47z"/>
+  <path fill="#fbc24c" d="m236 281 92-75 152-61v16l-117 53-72 43 139-29-24 18-87 22 129 2-61 12-90-3 163 51 20 14v9l-169-44 82 71-11 2-84-53 43 95-20-14-72-83 10 118-19 12-23-128-48 123-17 12 32-124-102 85 72-113L0 377v-13l152-64L0 305v-15l176-20L0 237v-17l184 29-116-62 44 10 89 41-26-49 22 13z"/>
+  <path fill="#79190f" d="M0 466l38 3 39-13 36 2 41-20 33 4 41-24 47-1 38-12 26 8 57-15 44 2 40-12v302H0z" opacity=".73"/>
+  <path fill="#af2915" d="M0 549l79-25 51 7 42-18 43 6 72-29 30-4 53-31 39-7 71-45v100l-32 16-26 6-41 19-32-2-48 19-77 11-46-7-43 18-68 2L0 617z" opacity=".67"/>
+  <path fill="url(#ink)" opacity=".36" d="M0 52h480v600H0z"/>
+  <path d="m14 140 72 24-26-14m-49 260 81-37-20 13m288-228 56-32-13 12m-7 251 68 39-27-10M41 495l35-8m339 15 44-23" fill="none" stroke="#ff9c36" stroke-width="2.5" stroke-linecap="round" opacity=".64"/>
+  <path d="m0 134 49 12m-19 72 38 9M0 436l67-32m322-241 65-30m-4 213 30 13m-57 146 57-33M0 572l39-14" fill="none" stroke="#fbd37e" stroke-width="1.4" stroke-linecap="round" opacity=".48"/>
+  <path d="M90 132C162 45 320 33 407 117" fill="none" stroke="#e9ad63" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="30 7 11 5 47 9" opacity=".58"/>
+</svg>

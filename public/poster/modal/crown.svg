@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540">
+  <defs>
+    <pattern id="foil" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M1 2h1m3 3h.8" fill="none" stroke="#fce4a3" stroke-linecap="round" opacity=".55"/>
+    </pattern>
+    <path id="paper" d="m40 394 136-77-59-15 113-55-63-26 138-25-25-44 132 11 59-56 12 57 133-36-42 67 139 1-84 57 114 37-148 44 69 38-154 14-86 50-7-35-181 38 25-35z"/>
+  </defs>
+  <use href="#paper" fill="#521b1b" transform="translate(9 16)"/>
+  <use href="#paper" fill="#914528"/>
+  <use href="#paper" fill="url(#foil)" opacity=".6"/>
+  <path fill="#d7984e" opacity=".8" d="m72 387 268-146-98 23 108-50-16-35 68 17 50-40-5 59 145-55-48 59 95-5-61 47 104 25-161 23 80 36-170-1-111 62 47-50z"/>
+  <path fill="none" stroke="#ffd17d" stroke-width="3" stroke-linecap="round" d="M156 357C94 246 230 144 403 129c141-12 276 38 285 105M671 292c-44 73-189 139-341 134-60-2-112-17-135-36" stroke-dasharray="69 9 31 6 120 12"/>
+  <path fill="none" stroke="#f6c677" stroke-width="2" opacity=".88" d="m116 291 15-13 8-27 8 25 18 10-20 10-6 27-8-24zm473-135 15-16 4-24 9 21 22 8-22 11-7 25-8-21zM658 368l29-21m-25 35 57-22M229 159l-40-12m67-8-60-25M359 465l80-27m-134 44 30-14"/>
+  <g fill="#f9c876">
+    <circle cx="113" cy="238" r="4"/><circle cx="171" cy="257" r="2.5"/>
+    <circle cx="701" cy="240" r="4"/><circle cx="716" cy="261" r="2.5"/>
+    <circle cx="577" cy="406" r="3"/><circle cx="595" cy="417" r="2"/>
+  </g>
+</svg>

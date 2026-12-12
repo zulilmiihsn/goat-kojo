@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 660" fill="none" role="presentation">
+  <defs>
+    <radialGradient id="arch-glow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#a8321c" stop-opacity=".68"/>
+      <stop offset="62%" stop-color="#4e1411" stop-opacity=".42"/>
+      <stop offset="100%" stop-color="#240c0b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="bio-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <path d="M0 5h10" stroke="#ffd477" stroke-width=".7" opacity=".18"/>
+    </pattern>
+    <clipPath id="arch-clip">
+      <path d="M110 245A190 190 0 0 1 490 245V575H110Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Warm ambient glow -->
+  <ellipse cx="300" cy="320" rx="260" ry="270" fill="url(#arch-glow)"/>
+
+  <!-- Vintage stadium arch frame -->
+  <path d="M110 245A190 190 0 0 1 490 245V575H110Z" fill="#2b0e0e" fill-opacity=".8"/>
+  <path d="M110 245A190 190 0 0 1 490 245V575H110Z" fill="url(#bio-hatch)"/>
+
+  <!-- Monumental jersey numeral integrated inside arch -->
+  <text
+    x="300"
+    y="355"
+    clip-path="url(#arch-clip)"
+    text-anchor="middle"
+    fill="#ffd477"
+    fill-opacity=".14"
+    font-family="Impact, Haettenschweiler, 'Arial Narrow Bold', system-ui, sans-serif"
+    font-size="255"
+    font-weight="900"
+    letter-spacing="-8"
+  >
+    07
+  </text>
+
+  <!-- Double gold editorial arch border -->
+  <path d="M110 245A190 190 0 0 1 490 245V575H110Z" stroke="#ffd477" stroke-width="2.2" opacity=".82"/>
+  <path d="M124 248A176 176 0 0 1 476 248V561H124Z" stroke="#f5d48a" stroke-width="1" stroke-dasharray="5 7" opacity=".45"/>
+
+  <!-- Screenprint registration crop marks -->
+  <g stroke="#ffd477" stroke-width="1.3" opacity=".55">
+    <path d="M74 72h18M83 63v18"/>
+    <path d="M508 72h18M517 63v18"/>
+    <path d="M74 596h18M83 587v18"/>
+    <path d="M508 596h18M517 587v18"/>
+  </g>
+
+  <!-- Crown star apex -->
+  <path d="m300 32 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#ffd477" opacity=".85"/>
+</svg>

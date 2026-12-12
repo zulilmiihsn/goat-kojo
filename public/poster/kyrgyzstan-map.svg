@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 168" width="320" height="168">
+  <!-- Boundary: Natural Earth 1:110m, public domain. -->
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M16 0H0v16" fill="none" stroke="#733c24" stroke-opacity=".27"/>
+    </pattern>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h320v168H0z"/>
+  <path fill="#a63228" stroke="#752c24" stroke-width="1.8" stroke-linejoin="round" d="M66.8,69.9L72.2,55.9L87.9,51.3L127.1,62.4L130.8,43.5L144.4,36.9L178.3,50.3L187.0,46.8L226.5,47.7L261.9,51.0L273.9,62.5L288.6,67.2L285.3,74.4L247.7,91.8L239.2,104.5L208.6,108.3L199.5,128.7L174.3,124.4L157.8,130.7L135.0,145.8L138.3,153.3L131.5,160.6L86.4,165.5L57.0,155.1L31.1,157.5L33.3,139.1L59.3,144.5L68.0,134.6L86.2,137.7L116.7,114.7L88.5,97.8L71.5,105.8L53.9,93.8L73.9,73.0L66.8,69.9Z"/>
+  <circle cx="153.4" cy="50.6" r="6.5" fill="#ffcb63" fill-opacity=".26"/>
+  <circle cx="153.4" cy="50.6" r="3" fill="#fff1c3"/>
+  <path d="M153.4 50.6v-20h12" fill="none" stroke="#ffcb75"/>
+  <text x="169.4" y="34.6" fill="#fff1d5" font-family="system-ui,sans-serif" font-size="12">Bishkek</text>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" fill="none" role="presentation">
+  <defs>
+    <radialGradient id="crest-halo" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#4e1612" stop-opacity=".95"/>
+      <stop offset="68%" stop-color="#2c0d0d" stop-opacity=".75"/>
+      <stop offset="100%" stop-color="#240c0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="crest-core" cx="46%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#7c2017"/>
+      <stop offset="60%" stop-color="#451210"/>
+      <stop offset="100%" stop-color="#260b0c"/>
+    </radialGradient>
+    <clipPath id="core-clip">
+      <circle cx="400" cy="270" r="146"/>
+    </clipPath>
+    <path id="topArc" d="M 226,270 A 174,174 0 0,1 574,270"/>
+    <path id="botArc" d="M 206,270 A 194,194 0 0,0 594,270"/>
+  </defs>
+
+  <!-- Soft backdrop halo -->
+  <circle cx="400" cy="270" r="262" fill="url(#crest-halo)"/>
+
+  <!-- Subtle outer crest ring -->
+  <circle cx="400" cy="270" r="222" stroke="#ffd477" stroke-width="1.5" stroke-dasharray="4 7" opacity=".48"/>
+  <circle cx="400" cy="270" r="212" fill="#2c0e0e" fill-opacity=".86" stroke="#ffd477" stroke-width="2.5" opacity=".92"/>
+  <circle cx="400" cy="270" r="204" stroke="#d9893a" stroke-width="1" opacity=".55"/>
+
+  <!-- Inner crimson medallion with woodcut sunburst rays -->
+  <circle cx="400" cy="270" r="146" fill="url(#crest-core)"/>
+  <g clip-path="url(#core-clip)" fill="#ffd477" opacity=".11">
+    <path d="M400 270 374 115h52Z"/>
+    <path d="M400 270 486 140l40 32Z"/>
+    <path d="M400 270 555 244v52Z"/>
+    <path d="M400 270 526 368l-40 32Z"/>
+    <path d="M400 270 426 425h-52Z"/>
+    <path d="M400 270 314 400l-40-32Z"/>
+    <path d="M400 270 245 296v-52Z"/>
+    <path d="M400 270 274 172l40-32Z"/>
+  </g>
+  <circle cx="400" cy="270" r="146" stroke="#ffd477" stroke-width="2.2" opacity=".82"/>
+  <circle cx="400" cy="270" r="138" stroke="#f5d48a" stroke-width="1" stroke-dasharray="3 5" opacity=".48"/>
+
+  <!-- Curved crest typography -->
+  <text fill="#ffd477" font-family="Impact, Haettenschweiler, 'Arial Narrow Bold', system-ui, sans-serif" font-size="23" font-weight="900" letter-spacing="8">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">GREATEST OF ALL TIME</textPath>
+  </text>
+  <text fill="#f5dfb0" font-family="Impact, Haettenschweiler, 'Arial Narrow Bold', system-ui, sans-serif" font-size="18" font-weight="800" letter-spacing="7" opacity=".92">
+    <textPath href="#botArc" startOffset="50%" text-anchor="middle">NO. 7 · DOHA 2024</textPath>
+  </text>
+
+  <!-- Side divider stars -->
+  <g fill="#ffd477">
+    <path d="m222 258 3.2 8.8 8.8 3.2-8.8 3.2-3.2 8.8-3.2-8.8-8.8-3.2 8.8-3.2Z"/>
+    <path d="m578 258 3.2 8.8 8.8 3.2-8.8 3.2-3.2 8.8-3.2-8.8-8.8-3.2 8.8-3.2Z"/>
+  </g>
+
+  <!-- Victory laurel accents left & right -->
+  <g fill="#e6a84c" opacity=".82">
+    <path d="M168 270c-12-18-10-38 2-52 8 18 7 36-2 52Zm4-56c-8-20-2-40 12-52 5 19 0 37-12 52Zm14-54c-4-20 6-38 22-48 1 19-6 36-22 48Zm-18 118c-12 18-10 38 2 52 8-18 7-36-2-52Zm4 56c-8 20-2 40 12 52 5-19 0-37-12-52Zm14 54c-4 20 6 38 22 48 1-19-6-36-22-48Z"/>
+    <path d="M632 270c12-18 10-38-2-52-8 18-7 36 2 52Zm-4-56c8-20 2-40-12-52-5 19 0 37 12 52Zm-14-54c4-20-6-38-22-48-1 19 6 36 22 48Zm18 118c12 18 10 38-2 52-8-18-7-36 2-52Zm-4 56c8 20 2 40-12 52-5-19 0-37 12-52Zm-14 54c4 20-6 38-22 48-1-19 6-36 22-48Z"/>
+  </g>
+</svg>

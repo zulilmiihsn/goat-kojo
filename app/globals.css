@@ -2,156 +2,197 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Ensure body and html support aspect ratio */
-html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
+html {
+  color-scheme: dark;
 }
 
-/* Center the main screen with aspect ratio */
 body {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    min-height: 100vh;
+  display: flow-root;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at top, #351712, #100b0b 65%);
+  color: #fff2d8;
 }
 
-.floating {
-  animation: floating 3s infinite ease-in-out;
-  will-change: transform;
-  transform: translateZ(0); /* Force GPU acceleration */
+.poster {
+  width: min(100%, 27rem, calc(100dvh * 11 / 21));
+  margin-inline: auto;
+  background: #221312;
 }
 
-.motion-blur {
-  filter: blur(2px);
-  will-change: transform, filter;
-  transform: translateZ(0);
+.poster-art {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: hidden;
+  aspect-ratio: 11 / 21;
+  background: #611b0d url('/bg.webp') center / cover;
 }
 
-.motion-blur-light {
-  filter: blur(1px);
-  will-change: transform, filter;
-  transform: translateZ(0);
+.poster-art::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(#180605bc, transparent 23%, transparent 68%, #180605 99%);
+  pointer-events: none;
+  content: "";
 }
 
-.pointer {
-  @apply transition-transform duration-150 ease-out;
-  will-change: transform;
+.poster-heading {
+  position: absolute;
+  z-index: 2;
+  inset: max(3.25rem, 8%) 5% auto;
+  text-align: center;
+  pointer-events: none;
 }
 
-.pointer:active {
-  transform: translate3d(0, 4px, 0) !important;
-  transition: transform 0.1s ease-out !important;
+.poster-heading button {
+  pointer-events: auto;
 }
 
-.floating.pointer:active {
-  animation-play-state: paused !important;
-  transform: translate3d(0, 8px, 0) !important;
-  filter: brightness(1.1) !important;
-  transition: all 0.1s ease-out !important;
+.poster-heading p,
+.poster-signature p {
+  color: #ffda8a;
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-.main-screen {
-    @apply bg-cover bg-center relative overflow-hidden;
-    /* Force 11:25 aspect ratio (0.44) */
-    aspect-ratio: 11 / 25;
-    width: 100vw;
-    height: auto;
-    max-width: 100vw;
-    max-height: 100vh;
-    min-width: 320px;
-    min-height: 0;
+.poster-heading h1 {
+  font-size: min(17cqw, 7rem);
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+  text-transform: uppercase;
 }
 
-/* All screens - maintain 11:25 aspect ratio */
-@media (max-width: 389px) {
-    .main-screen {
-        width: 100vw;
-        height: auto;
-        aspect-ratio: 11 / 25;
-        max-width: 100vw;
-        max-height: 100vh;
-        transform: scale(0.9);
-        transform-origin: center center;
-    }
+.poster-art > img,
+.poster-fire {
+  position: absolute;
 }
 
-@media (min-width: 390px) and (max-width: 428px) {
-    .main-screen {
-        width: 100vw;
-        height: auto;
-        aspect-ratio: 11 / 25;
-        max-width: 100vw;
-        max-height: 100vh;
-    }
+.poster-art > button {
+  z-index: 1;
 }
 
-@media (min-width: 429px) and (max-width: 767px) {
-    .main-screen {
-        width: 100vw;
-        height: auto;
-        aspect-ratio: 11 / 25;
-        max-width: 100vw;
-        max-height: 100vh;
-        transform: scale(0.95);
-        transform-origin: center center;
-    }
+.poster-art > .poster-star {
+  z-index: 2;
 }
 
-@media (min-width: 768px) {
-    .main-screen {
-        width: 100vw;
-        height: auto;
-        aspect-ratio: 11 / 25;
-        max-width: 100vw;
-        max-height: 100vh;
-        transform: scale(0.8);
-        transform-origin: center center;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 20px;
-        box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
-        /* Ensure background image is visible */
-        background-image: url('/bg.webp') !important;
-        background-size: cover !important;
-        background-position: center !important;
-    }
+.poster-fire {
+  width: 65%;
+  aspect-ratio: 2 / 3;
+  right: -19%;
+  bottom: 11%;
+  background: url('/fire-still.webp') center / contain no-repeat;
 }
 
-@keyframes floating {
-  0% { transform: translate3d(0, 0px, 0); }
-  50% { transform: translate3d(0, 15px, 0); }
-  100% { transform: translate3d(0, 0px, 0); }    
+.poster-player {
+  width: 68%;
+  left: 16%;
+  top: 24%;
 }
 
-/* Responsive scaling for all elements */
-.responsive-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    max-width: 100vw;
-    max-height: 100vh;
+.poster-crown {
+  width: 27%;
+  left: 36.5%;
+  top: 19%;
 }
 
-@keyframes glossy {
-  0% { 
-    filter: brightness(1) saturate(1) drop-shadow(0 0 5px rgba(255, 215, 0, 0.3));
+.poster-action {
+  width: 46%;
+  left: -11%;
+  bottom: 21%;
+}
+
+.poster-celebration {
+  width: 31%;
+  right: 0;
+  bottom: 6%;
+}
+
+.poster-goat {
+  width: 39%;
+  left: -3%;
+  top: 18%;
+  rotate: -11deg;
+}
+
+.poster-star {
+  width: 28%;
+  right: 0;
+  top: 18%;
+  rotate: 12deg;
+}
+
+@media (max-height: 30rem) {
+  .poster-heading {
+    inset-block-start: 2rem;
   }
-  50% { 
-    filter: brightness(1.2) saturate(1.3) drop-shadow(0 0 10px rgba(255, 215, 0, 0.6));
-  }
-  100% { 
-    filter: brightness(1) saturate(1) drop-shadow(0 0 5px rgba(255, 215, 0, 0.3));
+
+  .poster-goat,
+  .poster-star {
+    top: 22%;
   }
 }
 
-.glossy {
-  animation: glossy 2s infinite ease-in-out;
+.poster-ball {
+  width: 34%;
+  right: -5%;
+  top: 31%;
+  filter: drop-shadow(-0.5rem 0.75rem 0.5rem #240b0966);
 }
 
-.ball-shadow {
-  filter: drop-shadow(-64px 64px 15px rgba(0, 0, 0, 0.3));
+.poster-signature {
+  position: absolute;
+  z-index: 2;
+  left: 6%;
+  bottom: 4%;
+  width: 49%;
+}
+
+.poster-signature img {
+  width: 100%;
+  margin-bottom: -9%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poster:not([data-reduced-motion] *) .poster-fire {
+    background-image: url('/fire-motion.webp');
+  }
+
+  .poster:not([data-reduced-motion] *) .float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .poster:not([data-reduced-motion] *) .poster-star {
+    animation-delay: -1s;
+  }
+
+  .poster:not([data-reduced-motion] *) .poster-ball {
+    animation-delay: -2s;
+  }
+
+  .poster:not([data-reduced-motion] *) .poster-crown {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes float {
+  50% { transform: translateY(0.65rem); }
+}
+
+@keyframes glow {
+  to { filter: drop-shadow(0 0 0.5rem #ffc85799); }
+}
+
+@media (min-width: 48rem) {
+  .poster {
+    width: min(100%, calc(100dvh * 11 / 21));
+    box-shadow: 0 0 0 1px #ffda8a40, 0 1.25rem 4rem #0009;
+  }
+
+  .poster-art {
+    height: 100dvh;
+  }
 }
