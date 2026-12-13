@@ -123,7 +123,6 @@ export async function applyCoronationBatch(input: {
     ...keys,
     input.delta,
     RATE_LIMIT_PER_MINUTE,
-    input.batchId ?? "",
   ]);
   if (!Array.isArray(result) || result.length < 2) {
     throw new Error("Counter storage returned an invalid batch reply.");

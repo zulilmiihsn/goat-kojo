@@ -1,0 +1,11 @@
+.goalFilm {
+  padding: clamp(0.45rem, 2vw, 1.25rem);
+}
+
+.goalFilm video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #251311;
+  box-shadow: 0.25rem 0.35rem #491a15;
+}

@@ -90,6 +90,17 @@ describe("POST /api/coronations validation", () => {
     expect(calls.length).toBe(0);
   });
 
+  test("rejects CORS-safelisted content-type smuggling with 415", async () => {
+    const req = new Request("http://localhost/api/coronations", {
+      method: "POST",
+      headers: { "Content-Type": "text/plain; x=application/json" },
+      body: JSON.stringify({ delta: 1 }),
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(415);
+    expect(calls.length).toBe(0);
+  });
+
   test("rejects oversized body with 413", async () => {
     const req = postRequest({ delta: 1, batchId: UUID, pad: "x".repeat(1100) });
     const res = await POST(req);
@@ -135,7 +146,7 @@ describe("POST /api/coronations outcomes", () => {
     const evalCall = calls.find((c) => c[0] === "EVAL");
     expect(JSON.stringify(evalCall)).toContain(`joel-kojo:coronations:rl:${digest}`);
     expect(JSON.stringify(evalCall)).not.toContain("198.51.100.9");
-    expect(evalCall).toContain(UUID);
+    expect(evalCall).toContain(`joel-kojo:coronations:batch:${UUID}`);
   });
 
   test("legacy delta-only POST still works", async () => {

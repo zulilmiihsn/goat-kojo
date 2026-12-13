@@ -1,0 +1,174 @@
+.countryScene {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.countryStage {
+  --depth: 1px;
+  position: relative;
+  perspective: 920px;
+  padding: 1.5rem 0.5rem 0.9rem;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.countryStage[data-active] {
+  cursor: grabbing;
+}
+
+.countryRig {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 336 / 172;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 35deg)) rotateY(var(--ry, -10deg)) rotateZ(var(--rz, -3deg));
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.countryStage[data-active] .countryRig {
+  transition: transform 90ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.countryBase,
+.countrySlice,
+.countryTop {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.countryBase {
+  transform: translateZ(0);
+}
+
+.countrySlice {
+  transform: translateZ(calc(var(--depth) * var(--z)));
+}
+
+.countryTop {
+  transform: translateZ(calc(var(--depth) * 18));
+}
+
+.bishkekAnchor {
+  position: absolute;
+  left: 48.04%;
+  top: 22.44%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--depth) * 18.5));
+  pointer-events: none;
+}
+
+.bishkekBaseDot,
+.bishkekPulse {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.bishkekBaseDot {
+  width: 8px;
+  height: 8px;
+  background: #fff5dc;
+  border: 2px solid #240c0b;
+  box-shadow: 0 0 0 1.5px #ffd477;
+}
+
+.bishkekPulse {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #ffd477;
+  opacity: 0;
+}
+
+.bishkekStem {
+  position: absolute;
+  left: -1px;
+  bottom: 0;
+  width: 2px;
+  height: calc(var(--depth) * 32);
+  background: linear-gradient(to top, #ffd477, #fff5dc);
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+  box-shadow: 0 0 6px #ffcb5680;
+}
+
+.bishkekHead {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transform:
+    translateZ(calc(var(--depth) * 32))
+    rotateZ(calc(var(--rz, -3deg) * -1))
+    rotateY(calc(var(--ry, -10deg) * -1))
+    rotateX(calc(var(--rx, 35deg) * -1))
+    translate(-50%, -100%);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.countryStage[data-active] .bishkekHead {
+  transition: transform 90ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bishkekTag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.38rem;
+  padding: 0.24rem 0.55rem;
+  margin-bottom: 5px;
+  background: linear-gradient(135deg, #2d1413f0, #190b0cf2);
+  border: 1px solid #ffd477cc;
+  color: #fff5dc;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0.18rem 0.22rem 0 #160909cc;
+}
+
+.bishkekTag strong {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.countryStamp {
+  border: 2.5px double currentColor;
+  border-radius: 50%;
+  background: #2a161799;
+  color: var(--accent);
+  padding: 0.3rem 0.95rem;
+  rotate: -8deg;
+  font: 400 clamp(1rem, 1.8vw, 1.3rem)/1.1 var(--font-marker), cursive;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 44rem) {
+  .countryStage {
+      --depth: 0.72px;
+      padding-top: 1.85rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(dialog[open]:not([data-closing])) .bishkekPulse {
+      animation: bishkekPulse 2.2s cubic-bezier(.22,.61,.36,1) 360ms infinite;
+    }
+}
+
+.countryScene::before {
+  inset: -12% -4% -6%;
+  filter: opacity(0.36);
+}
+
+@keyframes bishkekPulse {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.65); }
+  75%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); }
+}

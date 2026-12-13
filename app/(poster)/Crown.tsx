@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useContext, useState, type CSSProperties } from "react";
-import { PosterPanelContext, PosterPrefsContext } from "./PosterDetails";
+import { PosterPanelContext, PosterPrefsContext } from "./posterPrefs";
 import { useCoronationCounter, useCoronationFloats } from "./coronation";
 import { playCrownChime } from "./posterAudio";
 import styles from "./poster.module.css";
@@ -50,7 +50,7 @@ export function CrownSendLove({ className = styles.crown }: { className?: string
   const syncSuffix =
     syncError === "limited"
       ? " Batas penobatan tercapai, coba sebentar lagi."
-      : syncError
+      : syncError === "sync_failed"
         ? " Sinkronisasi terakhir gagal."
         : "";
   const totalLabel =

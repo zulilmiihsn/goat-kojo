@@ -1,7 +1,8 @@
 import Image from "next/image";
 import GoalSound from "../(poster)/GoalSound";
 import { CrownSendLove } from "../(poster)/Crown";
-import { PosterHotspot, PosterTopBar } from "../(poster)/PosterDetails";
+import PosterHotspot from "../(poster)/PosterHotspot";
+import { PosterTopBar } from "../(poster)/PosterChrome";
 import ball from "../../public/ball.webp";
 import goat from "../../public/goat.webp";
 import main from "../../public/main.webp";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useRef } from "react";
-import { PosterPrefsContext } from "./PosterDetails";
+import { PosterPrefsContext } from "./posterPrefs";
 import styles from "./poster.module.css";
 
 type Particle = {

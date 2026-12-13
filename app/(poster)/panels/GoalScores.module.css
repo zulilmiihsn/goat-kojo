@@ -1,0 +1,84 @@
+.celebrationScores {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.celebrationScores li {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(0.4rem, 1.5vw, 0.65rem);
+  padding: 0.4rem 0.1rem;
+  border-bottom: 1px dashed #ffd47766;
+}
+
+.celebrationScores li:last-child,
+.scoreMinute {
+  color: var(--accent);
+}
+
+.scoreMinute {
+  flex: 0 0 2.6ch;
+  padding: 0.08rem 0.3rem;
+  border: 1px solid #ffd4774d;
+  border-radius: 2px;
+  text-align: center;
+  font-family: var(--font-condensed), "Arial Narrow", sans-serif;
+  font-size: 1.05em;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreTeam {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.celebrationScores strong {
+  flex: 0 0 auto;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.22rem;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+.goatScoreboard {
+  min-width: 0;
+  padding: 0.35rem clamp(0.6rem, 2vw, 1.1rem);
+  border-block: 1px solid #ffda8a59;
+  background: linear-gradient(105deg, #321514cf, #491e1680);
+}
+
+.goatScoreboard .celebrationScores li {
+  gap: clamp(0.5rem, 2vw, 1rem);
+  padding-block: 0.55rem;
+  font-size: clamp(0.8rem, 2vw, 1rem);
+}
+
+.goatScoreboard .scoreTeam {
+  font-family: var(--font-condensed), "Arial Narrow", sans-serif;
+  font-size: 1.08em;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.goatScoreboard .scoreTeam:last-child {
+  text-align: right;
+}
+
+.goatScoreboard .celebrationScores li:last-child {
+  border-bottom: 0;
+}
+
+.goatScoreboard .celebrationScores strong {
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}

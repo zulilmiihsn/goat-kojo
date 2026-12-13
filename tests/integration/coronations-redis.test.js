@@ -14,7 +14,7 @@ function keys(suffix) {
   };
 }
 
-async function applyBatch({ delta, batchId = "", totalKey, rateKey, batchKey }) {
+async function applyBatch({ delta, totalKey, rateKey, batchKey }) {
   const keysList = batchKey ? [totalKey, rateKey, batchKey] : [totalKey, rateKey];
   return client.send("EVAL", [
     CORONATION_EVAL_SCRIPT,
@@ -22,7 +22,6 @@ async function applyBatch({ delta, batchId = "", totalKey, rateKey, batchKey }) 
     ...keysList,
     String(delta),
     "300",
-    batchId,
   ]);
 }
 
@@ -63,9 +62,9 @@ describe("coronation EVAL transaction", () => {
   test("20 distinct batches of 25 stop exactly at the 300 limit", async () => {
     const k = keys("limit");
     const results = await Promise.all(
-      Array.from({ length: 20 }, (_, i) => {
+      Array.from({ length: 20 }, () => {
         const batchId = crypto.randomUUID();
-        return applyBatch({ delta: 25, batchId, totalKey: k.total, rateKey: k.rate, batchKey: k.batch(batchId) });
+        return applyBatch({ delta: 25, totalKey: k.total, rateKey: k.rate, batchKey: k.batch(batchId) });
       }),
     );
     expect(results.filter((r) => r[0] === 200).length).toBe(12);

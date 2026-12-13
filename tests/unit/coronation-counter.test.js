@@ -389,6 +389,72 @@ describe("coronation counter store", () => {
     expect(store.getSnapshot().total).toBe(300);
   });
 
+  test("C21: 409 syncs confirmed count and does not retry", async () => {
+    getHandler = () => jsonResponse(200, { count: 100, version: 2 });
+    postHandler = () => jsonResponse(409, { count: 90, version: 2, duplicate: false });
+    const store = makeStore();
+    await tick();
+    store.coronate();
+    await advance(700);
+    await tick();
+    expect(store.getSnapshot().total).toBe(90);
+    expect(store.getSnapshot().syncError).toBe("sync_failed");
+    await advance(3000);
+    await tick();
+    expect(postCalls().length).toBe(1);
+  });
+
+  test("C22: flushOnLeave respects 429 cooldown", async () => {
+    getHandler = () => jsonResponse(200, { count: 100, version: 2 });
+    postHandler = () => jsonResponse(429, { count: 100, version: 2, limited: true }, { "Retry-After": "30" });
+    const store = makeStore();
+    await tick();
+    store.coronate();
+    await advance(700);
+    await tick();
+    expect(store.getSnapshot().syncError).toBe("limited");
+    store.coronate();
+    store.coronate();
+    globalThis.window.dispatchEvent(new Event("pagehide"));
+    await tick();
+    expect(postCalls().length).toBe(1);
+  });
+
+  test("C23: flushOnLeave resends inFlight (same batchId) plus pending as keepalive", async () => {
+    getHandler = () => jsonResponse(200, { count: 100, version: 2 });
+    const gate = deferred();
+    let first = true;
+    postHandler = (body) => {
+      if (first) {
+        first = false;
+        return gate.promise;
+      }
+      return jsonResponse(200, { count: 100 + body.delta, version: 2, duplicate: false });
+    };
+    const store = makeStore();
+    await tick();
+    store.coronate();
+    store.coronate();
+    store.coronate();
+    await advance(700);
+    await tick();
+    expect(postCalls().length).toBe(1);
+    const firstBatchId = postCalls()[0].body.batchId;
+    store.coronate();
+    store.coronate();
+    globalThis.window.dispatchEvent(new Event("pagehide"));
+    await tick();
+    const keepalives = postCalls().filter((c) => c.keepalive);
+    expect(keepalives.length).toBe(2);
+    expect(keepalives[0].body).toEqual({ delta: 3, batchId: firstBatchId });
+    expect(keepalives[1].body.delta).toBe(2);
+    expect(keepalives[1].body.batchId).not.toBe(firstBatchId);
+    expect(store.getSnapshot().total).toBe(105);
+    gate.resolve(jsonResponse(200, { count: 103, version: 2, duplicate: false }));
+    await tick();
+    expect(store.getSnapshot().total).toBe(105);
+  });
+
   test("C19: legacy server (no version) sends delta only and never retries ambiguously", async () => {
     let getCount = 0;
     getHandler = () => {

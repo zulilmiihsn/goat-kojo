@@ -75,6 +75,7 @@ export function createCoronationCounter(): CoronationStore {
   let syncError: string | null = null;
   let serverV2 = false;
   let started = false;
+  let disposed = false;
   let generation = 0;
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -107,6 +108,7 @@ export function createCoronationCounter(): CoronationStore {
   }
 
   function scheduleFlush() {
+    if (disposed) return;
     clearTimeout(flushTimer);
     flushTimer = setTimeout(() => {
       void flush();
@@ -121,7 +123,7 @@ export function createCoronationCounter(): CoronationStore {
         signal: AbortSignal.timeout(GET_TIMEOUT_MS),
       });
       const data = (await response.json().catch(() => null)) as { count?: unknown; version?: unknown } | null;
-      if (gen !== generation) return false;
+      if (gen !== generation || disposed) return false;
       if (!response.ok || !data || !isSafeCount(data.count)) {
         throw new Error("Total unavailable.");
       }
@@ -143,7 +145,7 @@ export function createCoronationCounter(): CoronationStore {
   }
 
   async function flush() {
-    if (mode !== "global" || inFlight || pending === 0 || isLimited()) return;
+    if (disposed || mode !== "global" || inFlight || pending === 0 || isLimited()) return;
     const delta = Math.min(pending, MAX_BATCH);
     pending -= delta;
     inFlight = { batchId: serverV2 ? crypto.randomUUID() : null, delta, attempts: 0 };
@@ -226,6 +228,10 @@ export function createCoronationCounter(): CoronationStore {
   }
 
   async function handleSendFailure(flight: InFlight) {
+    if (flight.handedOff) {
+      settleHandedOff(flight);
+      return;
+    }
     if (inFlight !== flight) return;
     if (serverV2 && flight.attempts < 1) {
       flight.attempts += 1;
@@ -243,6 +249,7 @@ export function createCoronationCounter(): CoronationStore {
 
   function flushOnLeave() {
     if (mode !== "global" || isLimited()) return;
+    if (inFlight && !inFlight.batchId) return;
     const batches: Array<{ delta: number; batchId: string | null }> = [];
     if (inFlight) {
       inFlight.handedOff = true;
@@ -289,6 +296,7 @@ export function createCoronationCounter(): CoronationStore {
   function start() {
     if (started) return;
     started = true;
+    disposed = false;
     if (typeof window !== "undefined") {
       window.addEventListener("pagehide", flushOnLeave);
       window.addEventListener("pageshow", onPageShow);
@@ -302,6 +310,8 @@ export function createCoronationCounter(): CoronationStore {
   }
 
   function dispose() {
+    disposed = true;
+    generation++;
     if (typeof window !== "undefined") {
       window.removeEventListener("pagehide", flushOnLeave);
       window.removeEventListener("pageshow", onPageShow);

@@ -1,0 +1,100 @@
+.celebrationSpread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.52fr);
+  grid-template-areas: 'note media';
+  align-items: center;
+  gap: var(--column-gap);
+}
+
+.celebrationMedia {
+  grid-area: media;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.celebrationStage {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  height: clamp(15rem, 49dvh, 24rem);
+}
+
+.celebrationStage::before {
+  inset: 0;
+}
+
+.celebrationCutout,
+.celebrationFilm {
+  grid-area: 1 / 1;
+  display: block;
+  min-width: 0;
+}
+
+.celebrationCutout {
+  width: auto;
+  height: 93%;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0.18rem 0.38rem 0.55rem #240c0bb8);
+}
+
+.celebrationFilm {
+  width: 87%;
+  aspect-ratio: 16 / 9;
+  border: 2px solid #ffd477;
+  border-radius: 20% 20% 0.25rem 0.25rem / 15% 15% 0.25rem 0.25rem;
+  background: #240c0b;
+  box-shadow: 0 0.65rem 1.5rem #240c0bb8;
+  visibility: hidden;
+}
+
+.celebrationStage[data-playing] .celebrationFilm {
+  visibility: visible;
+}
+
+.celebrationStage[data-playing] .celebrationCutout {
+  visibility: hidden;
+}
+
+.celebrationNote {
+  grid-area: note;
+  justify-self: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebrationStage[data-playing] .celebrationFilm {
+      visibility: hidden;
+    }
+
+  .celebrationStage[data-playing] .celebrationCutout {
+      visibility: visible;
+    }
+}
+
+@media (max-width: 44rem) {
+  .celebrationSpread {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'media' 'note';
+      gap: 1.15rem;
+    }
+
+  .celebrationStage {
+      height: clamp(12rem, 36dvh, 17rem);
+    }
+}
+
+@media (max-width: 44rem) and (max-height: 40rem) {
+  .celebrationSpread {
+      gap: 0.85rem;
+    }
+
+  .celebrationStage {
+      height: clamp(9rem, 30dvh, 12rem);
+    }
+
+  .celebrationNote {
+      padding-block: 0.55rem;
+    }
+}

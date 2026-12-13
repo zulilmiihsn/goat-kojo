@@ -9,7 +9,9 @@ import ball from "../../public/poster/ball-2x.webp";
 import Crown from "./Crown";
 import FireCursor from "./FireCursor";
 import GoalSound from "./GoalSound";
-import PosterDetails, { PosterHotspot, PosterLabels, PosterTopBar } from "./PosterDetails";
+import PosterDetails from "./PosterDetails";
+import PosterHotspot from "./PosterHotspot";
+import { PosterLabels, PosterTopBar } from "./PosterChrome";
 import styles from "./poster.module.css";
 
 function readLocalCelebration() {

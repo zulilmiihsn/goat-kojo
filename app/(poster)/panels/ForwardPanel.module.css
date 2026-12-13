@@ -1,0 +1,80 @@
+.field svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.playerStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem clamp(0.85rem, 2vw, 1.5rem);
+  margin: 0;
+}
+
+.playerStats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.3rem;
+}
+
+.playerStats div + div {
+  padding-left: clamp(0.85rem, 2vw, 1.5rem);
+  border-left: 1px solid #ffd4772e;
+}
+
+.playerStats dt {
+  color: #f5dfb0b8;
+  font-family: var(--font-condensed), "Arial Narrow", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.playerStats dd {
+  color: var(--accent);
+  font: 400 clamp(2.3rem, 4.6vw, 4rem)/1 var(--font-display), Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+}
+
+.field::before {
+  inset: -10% -4% -4%;
+  filter: opacity(0.4);
+}
+
+.strikerMarker,
+.strikerPulse {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.strikerPulse {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(dialog[open]:not([data-closing])) .strikerMarker {
+      animation: strikerPop 520ms cubic-bezier(.22,1.28,.36,1) 120ms both;
+    }
+
+  :global(dialog[open]:not([data-closing])) .strikerPulse {
+      animation: strikerPulse 2.2s cubic-bezier(.22,.61,.36,1) 420ms infinite;
+    }
+}
+
+@media (max-width: 44rem) {
+  .field::before {
+    inset-inline: 0;
+  }
+}
+
+@keyframes strikerPop {
+  from { opacity: 0; transform: scale(0.55); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes strikerPulse {
+  0% { opacity: 0.85; transform: scale(0.95); }
+  75%, 100% { opacity: 0; transform: scale(2.05); }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { PosterPrefsContext } from "./PosterDetails";
+import { PosterPrefsContext } from "./posterPrefs";
 import styles from "./poster.module.css";
 
 export default function GoalSound({ children, className = styles.ball }: { children: ReactNode; className?: string }) {
