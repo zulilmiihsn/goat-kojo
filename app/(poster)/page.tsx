@@ -7,6 +7,7 @@ import celebration from "../../public/poster/celebration-2x.webp";
 import action from "../../public/poster/left-action-full.webp";
 import ball from "../../public/poster/ball-2x.webp";
 import Crown from "./Crown";
+import FireCursor from "./FireCursor";
 import GoalSound from "./GoalSound";
 import PosterDetails, { PosterHotspot, PosterLabels, PosterTopBar } from "./PosterDetails";
 import styles from "./poster.module.css";
@@ -30,9 +31,11 @@ export default function Home() {
     <main className={styles.preview}>
       <div className={styles.frame}>
         <PosterDetails>
+          <FireCursor />
           <article className={styles.poster} aria-labelledby="poster-title">
             <div className={styles.stage}>
               <PosterTopBar />
+              <div className={styles.stageFire} data-fire-zone="true" aria-hidden="true" />
             <PosterHotspot panel="leftPose" label="Lihat detail pose kiri" className={styles.action}>
               <Image src={action} alt="" sizes="(max-width: 32rem) 23vw, 116px" />
             </PosterHotspot>
@@ -43,7 +46,7 @@ export default function Home() {
                 className={styles.portrait}
                 sizes="(max-width: 32rem) 65vw, 346px"
                 quality={90}
-                priority
+                preload
               />
               <Crown />
             </div>

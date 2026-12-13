@@ -1,8 +1,8 @@
 import Image from "next/image";
 import GoalSound from "../(poster)/GoalSound";
+import { CrownSendLove } from "../(poster)/Crown";
 import { PosterHotspot, PosterTopBar } from "../(poster)/PosterDetails";
 import ball from "../../public/ball.webp";
-import crown from "../../public/crown.webp";
 import goat from "../../public/goat.webp";
 import main from "../../public/main.webp";
 import celebration from "../../public/main-left.webp";
@@ -22,9 +22,9 @@ export default function PosterArtwork() {
         </h1>
       </header>
 
-      <div className="poster-fire" aria-hidden="true" />
+      <div className="poster-fire" data-fire-zone="true" aria-hidden="true" />
 
-      <Image src={main} alt="" className="poster-player" sizes="(max-width: 27rem) 68vw, 295px" priority />
+      <Image src={main} alt="" className="poster-player" sizes="(max-width: 27rem) 68vw, 295px" preload />
       <PosterHotspot panel="leftPose" label="Biodata Joel Kojo" className="poster-action">
         <Image src={action} alt="" sizes="46vw" />
       </PosterHotspot>
@@ -40,9 +40,7 @@ export default function PosterArtwork() {
       <GoalSound className="poster-ball float">
         <Image src={ball} alt="" sizes="34vw" />
       </GoalSound>
-      <PosterHotspot panel="crown" label="Lihat detail mahkota" className="poster-crown">
-        <Image src={crown} alt="" sizes="27vw" />
-      </PosterHotspot>
+      <CrownSendLove className="poster-crown" />
 
       <div className="poster-signature">
         <Image src={name} alt="" sizes="(max-width: 27rem) 49vw, 212px" />

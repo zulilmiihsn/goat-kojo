@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import styles from "./poster.module.css";
 import layers from "./poster-layers.module.css";
+import { CoronationContext, useCoronationCounter, useCoronationFloats } from "./coronation";
+import { playCrownChime, playStampThud } from "./posterAudio";
 
 const matchReference = "https://en.wikipedia.org/wiki/2023_AFC_Asian_Cup_Group_F#Kyrgyzstan_vs_Oman";
 const goalHighlight = "https://www.youtube.com/watch?v=q6inMoI1SDE&t=163s";
@@ -44,11 +46,31 @@ export const PosterPrefsContext = createContext<{
   prefs: PosterPrefs;
   updatePref: <K extends keyof PosterPrefs>(key: K, value: PosterPrefs[K]) => void;
   resetAll: () => void;
+  motionEnabled: boolean;
+  dialogOpen: boolean;
 }>({
   prefs: DEFAULT_PREFS,
   updatePref: () => {},
   resetAll: () => {},
+  motionEnabled: true,
+  dialogOpen: false,
 });
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getServerReducedMotionSnapshot() {
+  return false;
+}
 
 export function PosterHotspot({ panel, label, className, children }: {
   panel: Panel;
@@ -169,11 +191,11 @@ const RELIEF_LAYERS = [
 ];
 
 function CountryRelief() {
-  const { prefs } = useContext(PosterPrefsContext);
+  const { motionEnabled } = useContext(PosterPrefsContext);
   const [tilt, setTilt] = useState({ rx: 35, ry: -10, gx: 42, gy: 32, active: false });
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (!prefs.motion) return;
+    if (!motionEnabled) return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = (event.clientX - rect.left) / rect.width;
@@ -300,62 +322,6 @@ function CountryRelief() {
   );
 }
 
-let sfxContext: AudioContext | null = null;
-
-function getSfxContext() {
-  if (typeof window === "undefined") return null;
-  const AudioCtor = window.AudioContext ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtor) return null;
-  if (!sfxContext) sfxContext = new AudioCtor();
-  if (sfxContext.state === "suspended") void sfxContext.resume();
-  return sfxContext;
-}
-
-function playStampThud() {
-  try {
-    const ctx = getSfxContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(145, now);
-    osc.frequency.exponentialRampToValueAtTime(46, now + 0.065);
-    gain.gain.setValueAtTime(0.18, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.08);
-  } catch {
-    // Ignore audio restrictions.
-  }
-}
-
-export function playCrownChime() {
-  try {
-    const ctx = getSfxContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    for (const [freq, level, decay] of [
-      [880, 0.07, 0.32],
-      [1318.5, 0.045, 0.26],
-    ] as const) {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(level, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + decay);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + decay + 0.02);
-    }
-  } catch {
-    // Ignore audio restrictions.
-  }
-}
-
 const GOAT_STAMPS = [
   {
     id: "wni",
@@ -463,7 +429,6 @@ function GoatStamps({ preview }: { preview?: Preview }) {
   );
 }
 
-export const CORONATION_KEY = "joel-kojo-coronations";
 const SPARK_VECTORS = [
   { dx: "-64px", dy: "-42px", scale: 1.05 },
   { dx: "-24px", dy: "-68px", scale: 0.85 },
@@ -483,36 +448,21 @@ function coronationRank(count: number) {
 }
 
 function CrownTribute() {
-  const { prefs } = useContext(PosterPrefsContext);
-  const [count, setCount] = useState(0);
+  const { prefs, motionEnabled } = useContext(PosterPrefsContext);
+  const { total, mode, syncError, coronate: sendCoronation } = useCoronationCounter();
+  const { floats, spawnFloat } = useCoronationFloats(motionEnabled);
   const [burstId, setBurstId] = useState(0);
   const [tilt, setTilt] = useState({ rx: 14, ry: -12, gx: 38, gy: 32, active: false });
-
-  useEffect(() => {
-    try {
-      const stored = Number(window.localStorage.getItem(CORONATION_KEY));
-      if (Number.isFinite(stored) && stored > 0) setCount(Math.floor(stored));
-    } catch {
-      // Ignore storage access errors.
-    }
-  }, []);
 
   function coronate() {
     if (prefs.sound) playCrownChime();
     setBurstId((prev) => prev + 1);
-    setCount((prev) => {
-      const next = prev + 1;
-      try {
-        window.localStorage.setItem(CORONATION_KEY, String(next));
-      } catch {
-        // Ignore storage access errors.
-      }
-      return next;
-    });
+    spawnFloat();
+    sendCoronation();
   }
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (!prefs.motion) return;
+    if (!motionEnabled) return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = (event.clientX - rect.left) / rect.width;
@@ -547,11 +497,23 @@ function CrownTribute() {
           onPointerLeave={resetTilt}
           onPointerCancel={resetTilt}
         >
+          <span className={layers.coronationFloats} aria-hidden="true">
+            {floats.map((item) => (
+              <svg
+                key={item.id}
+                className={layers.coronationFloat}
+                style={{ "--x": `${item.x}%`, "--drift": `${item.drift}px`, "--tilt": `${item.tilt}deg`, "--size": item.size } as CSSProperties}
+                viewBox="0 0 24 24"
+              >
+                <path d="m3 18 1.5-10 5.5 4.5L12 5l2 7.5L19.5 8 21 18H3Z" />
+              </svg>
+            ))}
+          </span>
           <button
             type="button"
             className={layers.crownTrigger}
             onClick={coronate}
-            aria-label="Nobatkan Joel Kojo dengan mahkota emas"
+            aria-label="Kirim penobatan untuk Joel Kojo"
           >
             <span className={layers.crownRig} style={rigStyle}>
               <span className={layers.crownOrbit} aria-hidden="true" />
@@ -583,9 +545,20 @@ function CrownTribute() {
       </div>
 
       <section className={layers.crownNote} aria-label="Penobatan Joel Kojo">
-        <p aria-live="polite">{coronationRank(count)}</p>
+        <p className={layers.coronationCount}>
+          <strong key={total ?? "loading"}>{total === null ? "…" : total.toLocaleString("id-ID")}</strong>
+          <span>kali dinobatkan{mode === "local" ? " dari perangkat ini" : ""}</span>
+        </p>
+        {syncError && (
+          <p className={layers.coronationStatus} role="status">
+            {syncError === "limited"
+              ? "Batas penobatan tercapai — coba lagi sebentar lagi."
+              : "Penobatan terakhir belum terkirim. Cek koneksi lalu coba lagi."}
+          </p>
+        )}
+        <p aria-live="polite">{coronationRank(total ?? 0)}</p>
         <div className={layers.actionRow}>
-          <button type="button" className={layers.actionBtn} onClick={coronate}>
+          <button type="button" className={layers.actionBtn} aria-label="Kirim penobatan untuk Joel Kojo" onClick={coronate}>
             <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="m3 18 1.5-10 5.5 4.5L12 5l2 7.5L19.5 8 21 18H3Z" />
             </svg>
@@ -607,7 +580,24 @@ const CLUB_TRAIL = [
 
 function PlayerBio({ preview }: { preview?: Preview }) {
   const [selected, setSelected] = useState(2);
-  const activeClub = CLUB_TRAIL[selected];
+  const baseId = useId();
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  function selectTab(index: number, focus = false) {
+    setSelected(index);
+    if (focus) tabRefs.current[index]?.focus();
+  }
+
+  function onTabKeyDown(event: { key: string; preventDefault: () => void }, index: number) {
+    let next: number | null = null;
+    if (event.key === "ArrowRight") next = (index + 1) % CLUB_TRAIL.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + CLUB_TRAIL.length) % CLUB_TRAIL.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = CLUB_TRAIL.length - 1;
+    if (next === null) return;
+    event.preventDefault();
+    selectTab(next, true);
+  }
 
   return (
     <div className={layers.bioSpread}>
@@ -647,23 +637,42 @@ function PlayerBio({ preview }: { preview?: Preview }) {
             {CLUB_TRAIL.map((stop, index) => (
               <button
                 key={stop.club}
+                ref={(node) => {
+                  tabRefs.current[index] = node;
+                }}
+                id={`${baseId}-tab-${index}`}
                 type="button"
                 role="tab"
                 aria-selected={selected === index}
+                aria-controls={`${baseId}-panel-${index}`}
+                tabIndex={selected === index ? 0 : -1}
                 className={layers.clubTab}
                 data-active={selected === index || undefined}
-                onClick={() => setSelected(index)}
+                onClick={() => selectTab(index)}
+                onKeyDown={(event) => onTabKeyDown(event, index)}
               >
                 {stop.year}
               </button>
             ))}
           </div>
-          <div className={layers.clubSpotlight} role="tabpanel" aria-live="polite">
-            <div className={layers.clubMeta}>
-              <strong>{activeClub.club}</strong>
-              <span>{activeClub.place} · {activeClub.span}</span>
-            </div>
-            <p>{activeClub.note}</p>
+          <div className={layers.clubSpotlight}>
+            {CLUB_TRAIL.map((stop, index) => (
+              <div
+                key={stop.club}
+                id={`${baseId}-panel-${index}`}
+                role="tabpanel"
+                aria-labelledby={`${baseId}-tab-${index}`}
+                hidden={selected !== index}
+                tabIndex={selected === index ? 0 : -1}
+                className={layers.clubPanel}
+              >
+                <div className={layers.clubMeta}>
+                  <strong>{stop.club}</strong>
+                  <span>{stop.place} · {stop.span}</span>
+                </div>
+                <p>{stop.note}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -672,23 +681,11 @@ function PlayerBio({ preview }: { preview?: Preview }) {
 }
 
 function Celebration({ closing }: { closing: boolean }) {
-  const { prefs } = useContext(PosterPrefsContext);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const { motionEnabled } = useContext(PosterPrefsContext);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function syncMotion() {
-      setReducedMotion(query.matches);
-      if (query.matches) setPlaying(false);
-    }
-    syncMotion();
-    query.addEventListener("change", syncMotion);
-    return () => query.removeEventListener("change", syncMotion);
-  }, []);
-
-  const showClip = prefs.motion && !reducedMotion && !closing && !failed;
+  const showClip = motionEnabled && !closing && !failed;
 
   return (
     <div className={layers.celebrationSpread}>
@@ -908,21 +905,38 @@ export default function PosterDetails({ children, legacy = false }: { children: 
   const [selection, setSelection] = useState<{ panel: Panel; preview?: Preview }>({ panel: "fans" });
   const [closing, setClosing] = useState(false);
   const [prefs, setPrefs] = useState<PosterPrefs>(DEFAULT_PREFS);
+  const coronationStore = useContext(CoronationContext);
+  const systemReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getServerReducedMotionSnapshot,
+  );
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const motionEnabled = prefs.motion && !systemReducedMotion;
   const { panel, preview } = selection;
 
   useEffect(() => {
+    let raw: string | null = null;
     try {
-      const raw = window.localStorage.getItem(PREFS_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as Partial<PosterPrefs>;
+      raw = window.localStorage.getItem(PREFS_KEY);
+    } catch {
+      // Ignore invalid or blocked storage.
+    }
+    if (!raw) return;
+    let parsed: Partial<PosterPrefs>;
+    try {
+      parsed = JSON.parse(raw) as Partial<PosterPrefs>;
+    } catch {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
       setPrefs({
         sound: typeof parsed.sound === "boolean" ? parsed.sound : DEFAULT_PREFS.sound,
         motion: typeof parsed.motion === "boolean" ? parsed.motion : DEFAULT_PREFS.motion,
         showHotspots: typeof parsed.showHotspots === "boolean" ? parsed.showHotspots : DEFAULT_PREFS.showHotspots,
       });
-    } catch {
-      // Ignore invalid or blocked storage.
-    }
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
@@ -943,9 +957,9 @@ export default function PosterDetails({ children, legacy = false }: { children: 
 
   function resetAll() {
     setPrefs(DEFAULT_PREFS);
+    coronationStore?.resetLocal();
     try {
       window.localStorage.removeItem(PREFS_KEY);
-      window.localStorage.removeItem(CORONATION_KEY);
     } catch {
       // Ignore storage errors.
     }
@@ -965,7 +979,7 @@ export default function PosterDetails({ children, legacy = false }: { children: 
 
   function close() {
     goalVideo.current?.pause();
-    if (!prefs.motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!motionEnabled) {
       dialog.current?.close();
     } else {
       setClosing(true);
@@ -979,14 +993,15 @@ export default function PosterDetails({ children, legacy = false }: { children: 
       setClosing(false);
     });
     dialog.current?.showModal();
+    setDialogOpen(dialog.current?.open ?? false);
   }
 
   return (
-    <PosterPrefsContext.Provider value={{ prefs, updatePref, resetAll }}>
+    <PosterPrefsContext.Provider value={{ prefs, updatePref, resetAll, motionEnabled, dialogOpen }}>
       <PosterPanelContext.Provider value={open}>
         <div
           className={styles.posterShell}
-          data-reduced-motion={!prefs.motion || undefined}
+          data-reduced-motion={!motionEnabled || undefined}
           data-show-hotspots={prefs.showHotspots || undefined}
         >
           {children}
@@ -997,7 +1012,7 @@ export default function PosterDetails({ children, legacy = false }: { children: 
           data-legacy={legacy || undefined}
           data-panel={panel}
           data-closing={closing || undefined}
-          data-reduced-motion={!prefs.motion || undefined}
+          data-reduced-motion={!motionEnabled || undefined}
           aria-labelledby="poster-panel-title"
         onClick={(event) => {
           if (event.target !== event.currentTarget) return;
@@ -1010,6 +1025,7 @@ export default function PosterDetails({ children, legacy = false }: { children: 
         }}
         onClose={(event) => {
           if (event.currentTarget.open) return;
+          setDialogOpen(false);
           const video = goalVideo.current;
           video?.pause();
           if (video?.currentTime) video.currentTime = 0;

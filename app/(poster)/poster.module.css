@@ -143,8 +143,9 @@
   transition: none !important;
 }
 
-.posterShell[data-show-hotspots] .infoTrigger,
-.posterShell[data-show-hotspots] .crown {
+.posterShell[data-show-hotspots] .infoTrigger:not(:focus-visible),
+.posterShell[data-show-hotspots] .crown:not(:focus-visible),
+.posterShell[data-show-hotspots] .crownSendLove:not(:focus-visible) {
   outline: 1.5px dashed #ffd477c8;
   outline-offset: 2px;
   box-shadow: 0 0 0 2px #240c0b80;
@@ -169,6 +170,26 @@
   background:
     radial-gradient(ellipse 34% 27% at 51% 30%, #ffd08033, transparent 100%),
     #841f11 url('/poster/collage-background.svg') center / cover no-repeat;
+}
+
+.fireCursor {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stageFire {
+  position: absolute;
+  right: -7%;
+  bottom: 34%;
+  width: 34%;
+  aspect-ratio: 2 / 3;
+  background: url('/fire-still.webp') center / contain no-repeat;
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 .stage::before {
@@ -265,12 +286,22 @@
   pointer-events: none;
 }
 
-.crown[data-playing] .crownFace {
+.crown[data-playing] .crownFace,
+.crownSendLove[data-playing] .crownFace {
   animation: crownTilt 950ms ease-in-out;
 }
 
-.crown[data-playing] .crownGlint {
+.crown[data-playing] .crownGlint,
+.crownSendLove[data-playing] .crownGlint {
   animation: crownShine 950ms ease-out;
+}
+
+.crownSendLove {
+  position: absolute;
+  z-index: 2;
+  perspective: 18rem;
+  perspective-origin: 50% 88%;
+  cursor: pointer;
 }
 
 @keyframes crownTilt {
@@ -285,11 +316,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crown[data-playing] .crownFace {
+  .crown[data-playing] .crownFace,
+  .crownSendLove[data-playing] .crownFace {
     animation: crownGlow 450ms ease-out;
   }
 
-  .crown[data-playing] .crownGlint {
+  .crown[data-playing] .crownGlint,
+  .crownSendLove[data-playing] .crownGlint {
     animation: none;
   }
 }
@@ -385,6 +418,94 @@
 
 .ball:active {
   scale: 0.98;
+}
+
+.soundHalo {
+  position: absolute;
+  inset: -4%;
+  border: 2px dashed #ffe9b0d9;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 3px #210e11b3);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.soundBadge {
+  position: absolute;
+  bottom: -5%;
+  left: -7%;
+  display: grid;
+  place-items: center;
+  width: 37%;
+  aspect-ratio: 1;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: #421b16f2;
+  color: #ffe9b0;
+  box-shadow: 0.14rem 0.18rem 0 #210e11cc;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.5) rotate(-14deg);
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.soundBadge svg {
+  width: 64%;
+  height: 64%;
+}
+
+.artHotspot[data-playing='true'] .soundHalo {
+  opacity: 1;
+}
+
+.artHotspot[data-playing='true'] .soundBadge {
+  opacity: 1;
+  transform: scale(1) rotate(-14deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .artHotspot[data-playing='true'] .soundHalo {
+    animation: soundHaloSpin 7s linear infinite;
+  }
+
+  .artHotspot[data-playing='true'] .soundBadge svg path:nth-of-type(2) {
+    animation: soundArcPulse 1s ease-in-out infinite;
+  }
+
+  .artHotspot[data-playing='true'] .soundBadge svg path:nth-of-type(3) {
+    animation: soundArcPulse 1s ease-in-out 250ms infinite;
+  }
+
+  .artHotspot[data-playing='true'] img {
+    animation: ballSoundBounce 0.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes soundHaloSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes soundArcPulse {
+  0%, 100% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ballSoundBounce {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-4%);
+  }
 }
 
 .goalSoundStatus {
@@ -510,6 +631,7 @@
 }
 
 .crown:focus-visible,
+.crownSendLove:focus-visible,
 .infoTrigger:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 0.15rem;
