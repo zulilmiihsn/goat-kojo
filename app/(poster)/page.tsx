@@ -46,23 +46,24 @@ export default function Home() {
                 src={portrait}
                 alt="Ilustrasi Joel Kojo dalam jersi merah Kirgizstan dan mahkota emas."
                 className={styles.portrait}
-                sizes="(max-width: 32rem) 65vw, 346px"
-                quality={90}
+                sizes="(max-width: 47.99rem) 88vw, 346px"
+                quality={75}
                 preload
+                fetchPriority="high"
               />
               <Crown />
             </div>
             <PosterHotspot panel="goat" label="Kambing — Kenapa GOAT?" className={styles.goat}>
-              <Image src={goat} alt="" sizes="(max-width: 32rem) 31vw, 154px" quality={90} />
+              <Image src={goat} alt="" sizes="(max-width: 32rem) 31vw, 154px" quality={75} />
             </PosterHotspot>
             <GoalSound>
-              <Image src={ball} alt="" sizes="(max-width: 32rem) 27vw, 135px" quality={90} />
+              <Image src={ball} alt="" sizes="(max-width: 32rem) 27vw, 135px" quality={75} />
             </GoalSound>
             <PosterHotspot panel="rightPose" label="Lihat detail pose selebrasi" className={localCelebration ? styles.localCelebration : styles.celebration}>
               {localCelebration ? (
                 <Image src={localCelebration} alt="Joel Kojo merayakan gol melawan Oman." width={501} height={951} unoptimized />
               ) : (
-                <Image src={celebration} alt="" sizes="(max-width: 32rem) 35vw, 178px" quality={90} />
+                <Image src={celebration} alt="" sizes="(max-width: 32rem) 35vw, 178px" quality={75} />
               )}
             </PosterHotspot>
 

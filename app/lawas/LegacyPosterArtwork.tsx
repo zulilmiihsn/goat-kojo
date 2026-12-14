@@ -1,8 +1,8 @@
 import Image from "next/image";
 import GoalSound from "../(poster)/GoalSound";
-import { CrownSendLove } from "../(poster)/Crown";
 import PosterHotspot from "../(poster)/PosterHotspot";
 import { PosterTopBar } from "../(poster)/PosterChrome";
+import CrownSendLove from "./CrownSendLove";
 import ball from "../../public/ball.webp";
 import goat from "../../public/goat.webp";
 import main from "../../public/main.webp";
@@ -28,7 +28,7 @@ export default function LegacyPosterArtwork() {
 
       <div className={styles.fire} data-fire-zone="true" aria-hidden="true" />
 
-      <Image src={main} alt="" className={styles.player} sizes="(max-width: 27rem) 68vw, 295px" preload />
+      <Image src={main} alt="" className={styles.player} sizes="(max-width: 27rem) 76vw, 295px" preload fetchPriority="high" />
       <PosterHotspot panel="leftPose" label="Biodata Joel Kojo" className={styles.action}>
         <Image src={action} alt="" sizes="46vw" />
       </PosterHotspot>

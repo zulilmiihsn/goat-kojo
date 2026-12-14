@@ -1,7 +1,6 @@
 "use client";
 
 import { useContext, useEffect, useRef } from "react";
-import { createFireSimulation } from "./fireSimulation";
 import { PosterPrefsContext } from "./posterPrefs";
 import styles from "./poster.module.css";
 
@@ -18,23 +17,34 @@ export default function FireCursor() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const zoneEls = Array.from(canvas.parentElement?.querySelectorAll<HTMLElement>("[data-fire-zone]") ?? []);
-    const sim = createFireSimulation(canvas, ctx, zoneEls);
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
 
-    const observer = new ResizeObserver(sim.refreshGeometry);
-    observer.observe(canvas);
-    window.addEventListener("pointermove", sim.onPointerMove, { passive: true });
-    window.addEventListener("resize", sim.refreshGeometry);
-    window.addEventListener("scroll", sim.refreshGeometry, { passive: true });
-    document.addEventListener("pointerleave", sim.onPointerLeave);
+    void import("./fireSimulation").then(({ createFireSimulation }) => {
+      if (cancelled) return;
+      const zoneEls = Array.from(canvas.parentElement?.querySelectorAll<HTMLElement>("[data-fire-zone]") ?? []);
+      const sim = createFireSimulation(canvas, ctx, zoneEls);
+
+      const observer = new ResizeObserver(sim.refreshGeometry);
+      observer.observe(canvas);
+      window.addEventListener("pointermove", sim.onPointerMove, { passive: true });
+      window.addEventListener("resize", sim.refreshGeometry);
+      window.addEventListener("scroll", sim.refreshGeometry, { passive: true });
+      document.addEventListener("pointerleave", sim.onPointerLeave);
+
+      cleanup = () => {
+        sim.destroy();
+        observer.disconnect();
+        window.removeEventListener("pointermove", sim.onPointerMove);
+        window.removeEventListener("resize", sim.refreshGeometry);
+        window.removeEventListener("scroll", sim.refreshGeometry);
+        document.removeEventListener("pointerleave", sim.onPointerLeave);
+      };
+    });
 
     return () => {
-      sim.destroy();
-      observer.disconnect();
-      window.removeEventListener("pointermove", sim.onPointerMove);
-      window.removeEventListener("resize", sim.refreshGeometry);
-      window.removeEventListener("scroll", sim.refreshGeometry);
-      document.removeEventListener("pointerleave", sim.onPointerLeave);
+      cancelled = true;
+      cleanup?.();
     };
   }, [motionEnabled, dialogOpen]);
 
