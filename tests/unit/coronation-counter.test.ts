@@ -1,55 +1,70 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
-import { createCoronationCounter } from "../../app/(poster)/coronation.ts";
+import { createCoronationCounter, type CoronationStore } from "../../app/(poster)/coronationStore";
 
-if (typeof globalThis.window === "undefined") globalThis.window = globalThis;
+if (typeof globalThis.window === "undefined") {
+  (globalThis as unknown as { window: typeof globalThis }).window = globalThis;
+}
+
+type PostBody = { delta: number; batchId?: string };
+type FetchCall = { method: string; body: PostBody | null; keepalive: boolean };
+type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void; reject: (reason?: unknown) => void };
+type StoreEntry = { store?: CoronationStore; unsubscribe: () => void };
 
 const realFetch = globalThis.fetch;
-let calls = [];
-let getHandler = () => { throw new Error("no GET handler"); };
-let postHandler = () => { throw new Error("no POST handler"); };
+let calls: FetchCall[] = [];
+let getHandler: () => Response | Promise<Response> = () => {
+  throw new Error("no GET handler");
+};
+let postHandler: (body: PostBody) => Response | Promise<Response> = () => {
+  throw new Error("no POST handler");
+};
 
-function deferred() {
-  let resolve;
-  let reject;
-  const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
   return { promise, resolve, reject };
 }
 
-function jsonResponse(status, body, headers = {}) {
+function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
 }
 
-async function tick(times = 20) {
+async function tick(times = 20): Promise<void> {
   for (let i = 0; i < times; i++) await Promise.resolve();
 }
 
-async function advance(ms) {
+async function advance(ms: number): Promise<void> {
   jest.advanceTimersByTime(ms);
   await tick();
 }
 
-function installFetch() {
+function installFetch(): void {
   calls = [];
-  globalThis.fetch = async (url, init = {}) => {
+  globalThis.fetch = (async (_url: string | URL | Request, init: RequestInit = {}) => {
     const method = init.method ?? "GET";
-    const body = init.body ? JSON.parse(init.body) : null;
-    calls.push({ method, body, keepalive: !!init.keepalive });
+    const body = typeof init.body === "string" ? (JSON.parse(init.body) as PostBody) : null;
+    calls.push({ method, body, keepalive: Boolean(init.keepalive) });
     if (method === "GET" || !init.method) return getHandler();
+    if (!body) throw new Error("missing POST body");
     return postHandler(body);
-  };
+  }) as typeof fetch;
 }
 
-function startStore() {
+function startStore(): StoreEntry {
   const store = createCoronationCounter();
   const unsubscribe = store.subscribe(() => {});
   return { store, unsubscribe };
 }
 
-function postCalls() {
+function postCalls(): FetchCall[] {
   return calls.filter((c) => c.method === "POST");
 }
 
-let stores = [];
+let stores: StoreEntry[] = [];
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -66,15 +81,16 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-function makeStore() {
+function makeStore(): CoronationStore {
   const entry = startStore();
   stores.push(entry);
+  if (!entry.store) throw new Error("store missing");
   return entry.store;
 }
 
 describe("coronation counter store", () => {
   test("C01: click flushes once after 700ms debounce", async () => {
-    const get = deferred();
+    const get = deferred<Response>();
     getHandler = () => get.promise;
     postHandler = () => jsonResponse(200, { count: 101, version: 2, duplicate: false });
     const store = makeStore();
@@ -88,12 +104,12 @@ describe("coronation counter store", () => {
     await advance(1);
     await tick();
     expect(postCalls().length).toBe(1);
-    expect(postCalls()[0].body.delta).toBe(1);
+    expect(postCalls()[0].body?.delta).toBe(1);
     expect(store.getSnapshot().total).toBe(101);
   });
 
   test("C02: clicks during GET are queued and sent after load", async () => {
-    const get = deferred();
+    const get = deferred<Response>();
     getHandler = () => get.promise;
     postHandler = (body) => jsonResponse(200, { count: 100 + body.delta, version: 2, duplicate: false });
     const store = makeStore();
@@ -106,12 +122,14 @@ describe("coronation counter store", () => {
     await advance(700);
     await tick();
     expect(postCalls().length).toBe(1);
-    expect(postCalls()[0].body.delta).toBe(3);
+    expect(postCalls()[0].body?.delta).toBe(3);
   });
 
   test("C03: GET failure falls back to local, zero POSTs", async () => {
     getHandler = () => jsonResponse(503, { count: null, version: 2 });
-    postHandler = () => { throw new Error("must not POST"); };
+    postHandler = () => {
+      throw new Error("must not POST");
+    };
     const store = makeStore();
     await tick();
     store.coronate();
@@ -132,7 +150,7 @@ describe("coronation counter store", () => {
     await advance(701);
     await tick();
     expect(postCalls().length).toBe(1);
-    expect(postCalls()[0].body.delta).toBe(1);
+    expect(postCalls()[0].body?.delta).toBe(1);
   });
 
   test("C13: pagehide hands batch to keepalive exactly once, count does not drop", async () => {
@@ -147,7 +165,7 @@ describe("coronation counter store", () => {
     globalThis.window.dispatchEvent(new Event("pagehide"));
     await tick();
     expect(postCalls().length).toBe(1);
-    expect(postCalls()[0].body.delta).toBe(3);
+    expect(postCalls()[0].body?.delta).toBe(3);
     expect(postCalls()[0].keepalive).toBe(true);
     expect(store.getSnapshot().total).toBe(103);
     globalThis.window.dispatchEvent(new Event("pagehide"));
@@ -166,14 +184,14 @@ describe("coronation counter store", () => {
     for (let i = 0; i < 25; i++) store.coronate();
     await tick();
     expect(postCalls().length).toBe(1);
-    expect(postCalls()[0].body.delta).toBe(25);
+    expect(postCalls()[0].body?.delta).toBe(25);
   });
 
   test("C07: sequential batches 25/25/7 with one in flight", async () => {
     getHandler = () => jsonResponse(200, { count: 0, version: 2 });
-    const gates = [];
+    const gates: Array<Deferred<Response>> = [];
     postHandler = () => {
-      const d = deferred();
+      const d = deferred<Response>();
       gates.push(d);
       return d.promise;
     };
@@ -182,14 +200,14 @@ describe("coronation counter store", () => {
     for (let i = 0; i < 57; i++) store.coronate();
     await tick();
     expect(postCalls().length).toBe(1);
-    expect(postCalls()[0].body.delta).toBe(25);
+    expect(postCalls()[0].body?.delta).toBe(25);
     gates[0].resolve(jsonResponse(200, { count: 25, version: 2 }));
     await tick();
     expect(postCalls().length).toBe(2);
     gates[1].resolve(jsonResponse(200, { count: 50, version: 2 }));
     await tick();
     expect(postCalls().length).toBe(3);
-    expect(postCalls()[2].body.delta).toBe(7);
+    expect(postCalls()[2].body?.delta).toBe(7);
     gates[2].resolve(jsonResponse(200, { count: 57, version: 2 }));
     await tick();
     expect(store.getSnapshot().total).toBe(57);
@@ -242,7 +260,7 @@ describe("coronation counter store", () => {
     await advance(1000);
     await tick();
     expect(postCalls().length).toBe(2);
-    expect(postCalls()[0].body.batchId).toBe(postCalls()[1].body.batchId);
+    expect(postCalls()[0].body?.batchId).toBe(postCalls()[1].body?.batchId);
     expect(store.getSnapshot().total).toBe(105);
   });
 
@@ -252,7 +270,9 @@ describe("coronation counter store", () => {
       getCount += 1;
       return jsonResponse(200, { count: 100, version: 2 });
     };
-    postHandler = () => { throw new Error("down"); };
+    postHandler = () => {
+      throw new Error("down");
+    };
     const store = makeStore();
     await tick();
     store.coronate();
@@ -353,7 +373,9 @@ describe("coronation counter store", () => {
         configurable: true,
         value: {
           getItem: () => null,
-          setItem: () => { throw new Error("quota"); },
+          setItem: () => {
+            throw new Error("quota");
+          },
           removeItem: () => {},
         },
       });
@@ -361,14 +383,14 @@ describe("coronation counter store", () => {
       expect(store.getSnapshot().total).toBe(8);
     } finally {
       if (original) Object.defineProperty(globalThis, "localStorage", original);
-      else delete globalThis.localStorage;
+      else Reflect.deleteProperty(globalThis, "localStorage");
     }
   });
 
   test("C17: late stale GET response cannot overwrite newer total", async () => {
-    const pending = [];
+    const pending: Array<Deferred<Response>> = [];
     getHandler = () => {
-      const d = deferred();
+      const d = deferred<Response>();
       pending.push(d);
       return d.promise;
     };
@@ -422,7 +444,7 @@ describe("coronation counter store", () => {
 
   test("C23: flushOnLeave resends inFlight (same batchId) plus pending as keepalive", async () => {
     getHandler = () => jsonResponse(200, { count: 100, version: 2 });
-    const gate = deferred();
+    const gate = deferred<Response>();
     let first = true;
     postHandler = (body) => {
       if (first) {
@@ -439,7 +461,7 @@ describe("coronation counter store", () => {
     await advance(700);
     await tick();
     expect(postCalls().length).toBe(1);
-    const firstBatchId = postCalls()[0].body.batchId;
+    const firstBatchId = postCalls()[0].body?.batchId;
     store.coronate();
     store.coronate();
     globalThis.window.dispatchEvent(new Event("pagehide"));
@@ -447,8 +469,8 @@ describe("coronation counter store", () => {
     const keepalives = postCalls().filter((c) => c.keepalive);
     expect(keepalives.length).toBe(2);
     expect(keepalives[0].body).toEqual({ delta: 3, batchId: firstBatchId });
-    expect(keepalives[1].body.delta).toBe(2);
-    expect(keepalives[1].body.batchId).not.toBe(firstBatchId);
+    expect(keepalives[1].body?.delta).toBe(2);
+    expect(keepalives[1].body?.batchId).not.toBe(firstBatchId);
     expect(store.getSnapshot().total).toBe(105);
     gate.resolve(jsonResponse(200, { count: 103, version: 2, duplicate: false }));
     await tick();
@@ -461,7 +483,9 @@ describe("coronation counter store", () => {
       getCount += 1;
       return jsonResponse(200, { count: 100 });
     };
-    postHandler = () => { throw new Error("lost"); };
+    postHandler = () => {
+      throw new Error("lost");
+    };
     const store = makeStore();
     await tick();
     store.coronate();
@@ -470,7 +494,7 @@ describe("coronation counter store", () => {
     await advance(4000);
     await tick();
     expect(postCalls().length).toBe(1);
-    expect(postCalls()[0].body.batchId).toBeUndefined();
+    expect(postCalls()[0].body?.batchId).toBeUndefined();
     expect(getCount).toBe(2);
     expect(store.getSnapshot().total).toBe(100);
   });

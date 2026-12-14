@@ -3,8 +3,7 @@
   overflow: hidden;
 }
 
-.preview,
-.legacy {
+.preview {
   --paper: #ffe7c0;
   --gold: #ffcb56;
   --ink: #240c0b;
@@ -55,12 +54,6 @@
   display: flex;
   align-items: center;
   gap: clamp(0.2rem, 1.2cqw, 0.4rem);
-}
-
-.legacy :global(.poster-text-hotspot) {
-  position: static;
-  min-height: 24px;
-  text-transform: inherit;
 }
 
 .topBtn {

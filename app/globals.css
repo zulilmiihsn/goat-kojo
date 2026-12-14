@@ -1,237 +1,95 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border: 0 solid;
+}
 
 html {
   color-scheme: dark;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
 }
 
 body {
+  margin: 0;
   display: flow-root;
   min-height: 100dvh;
   background: radial-gradient(ellipse at top, #351712, #100b0b 65%);
   color: #fff2d8;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: inherit;
 }
 
-.poster {
-  width: min(100%, 27rem, calc(100dvh * 11 / 21));
-  margin-inline: auto;
-  background: #221312;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+dl,
+dd,
+figure,
+blockquote,
+ol,
+ul {
+  margin: 0;
 }
 
-.poster-art {
-  position: relative;
-  isolation: isolate;
-  container-type: inline-size;
-  overflow: hidden;
-  aspect-ratio: 11 / 21;
-  background: #611b0d url('/bg.webp') center / cover;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
 }
 
-.poster-art::after {
+ol,
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: transparent;
+  text-transform: none;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+.sr-only {
   position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(#180605bc, transparent 23%, transparent 68%, #180605 99%);
-  pointer-events: none;
-  content: "";
-}
-
-.poster-heading {
-  position: absolute;
-  z-index: 2;
-  inset: clamp(2.55rem, 6.8%, 3.5rem) 5% auto;
-  display: grid;
-  justify-items: center;
-  gap: 0.18rem;
-  text-align: center;
-  pointer-events: none;
-}
-
-.poster-heading button {
-  pointer-events: auto;
-}
-
-.poster-heading p,
-.poster-signature p {
-  color: #ffda8a;
-  font-family: var(--font-condensed), "Arial Narrow", sans-serif;
-  font-size: clamp(0.8rem, 3.6cqw, 1.02rem);
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  text-shadow: 0 2px 6px #180605e0;
-}
-
-.poster-heading p {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55em;
-}
-
-.poster-heading p::before,
-.poster-heading p::after {
-  width: clamp(0.85rem, 4.5cqw, 1.6rem);
+  width: 1px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #ffda8ab8, transparent);
-  content: "";
-}
-
-.poster-heading h1 {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(1.9rem, 13.5cqw, 3.85rem);
-  font-weight: 400;
-  letter-spacing: 0.055em;
-  line-height: 0.96;
-  text-transform: uppercase;
-}
-
-.poster-heading .poster-text-hotspot {
-  display: inline-block;
-  padding-inline: 0.06em;
-  background: linear-gradient(180deg, #fff8df 0%, #ffd877 54%, #df942e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0.06em 0 #5b140d) drop-shadow(0 0.14em 0.16em #180504e6);
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms ease;
-}
-
-.poster-heading .poster-text-hotspot:hover {
-  filter: brightness(1.08) drop-shadow(0 0.06em 0 #5b140d) drop-shadow(0 0.18em 0.24em #180504f2);
-}
-
-.poster-heading .poster-text-hotspot:active {
-  transform: scale(0.98);
-}
-
-.poster-art > img,
-.poster-fire {
-  position: absolute;
-}
-
-.poster-art > button {
-  z-index: 1;
-}
-
-.poster-art > .poster-star {
-  z-index: 2;
-}
-
-.poster-fire {
-  width: 65%;
-  aspect-ratio: 2 / 3;
-  right: -19%;
-  bottom: 11%;
-  background: url('/fire-still.webp') center / contain no-repeat;
-}
-
-.poster-player {
-  width: 68%;
-  left: 16%;
-  top: 24%;
-}
-
-.poster-crown {
-  width: 27%;
-  left: 36.5%;
-  top: 19%;
-}
-
-.poster-action {
-  width: 46%;
-  left: -11%;
-  bottom: 21%;
-}
-
-.poster-celebration {
-  width: 31%;
-  right: 0;
-  bottom: 6%;
-}
-
-.poster-goat {
-  width: 39%;
-  left: -3%;
-  top: 18%;
-  rotate: -11deg;
-}
-
-.poster-star {
-  width: 28%;
-  right: 0;
-  top: 18%;
-  rotate: 12deg;
-}
-
-@media (max-height: 30rem) {
-  .poster-heading {
-    inset-block-start: 2rem;
-  }
-
-  .poster-goat,
-  .poster-star {
-    top: 22%;
-  }
-}
-
-.poster-ball {
-  width: 34%;
-  right: -5%;
-  top: 31%;
-  filter: drop-shadow(-0.5rem 0.75rem 0.5rem #240b0966);
-}
-
-.poster-signature {
-  position: absolute;
-  z-index: 2;
-  left: 6%;
-  bottom: 4%;
-  width: 49%;
-}
-
-.poster-signature img {
-  width: 100%;
-  margin-bottom: -9%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .poster:not([data-reduced-motion] *) .poster-fire {
-    background-image: url('/fire-motion.webp');
-  }
-
-  .poster:not([data-reduced-motion] *) .float {
-    animation: float 3s ease-in-out infinite;
-  }
-
-  .poster:not([data-reduced-motion] *) .poster-star {
-    animation-delay: -1s;
-  }
-
-  .poster:not([data-reduced-motion] *) .poster-ball {
-    animation-delay: -2s;
-  }
-
-  .poster:not([data-reduced-motion] *) .poster-crown {
-    animation: glow 2s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes float {
-  50% { transform: translateY(0.65rem); }
-}
-
-@keyframes glow {
-  to { filter: drop-shadow(0 0 0.5rem #ffc85799); }
-}
-
-@media (min-width: 48rem) {
-  .poster {
-    width: min(100%, calc(100dvh * 11 / 21));
-    box-shadow: 0 0 0 1px #ffda8a40, 0 1.25rem 4rem #0009;
-  }
-
-  .poster-art {
-    height: 100dvh;
-  }
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }

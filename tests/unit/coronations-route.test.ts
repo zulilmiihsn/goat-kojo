@@ -1,43 +1,51 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
+import { NextRequest } from "next/server";
 
 process.env.UPSTASH_REDIS_REST_URL = "https://fake-redis.invalid";
 process.env.UPSTASH_REDIS_REST_TOKEN = "test-token";
 delete process.env.KV_REST_API_URL;
 delete process.env.KV_REST_API_TOKEN;
 
-const { GET, POST } = await import("../../app/api/coronations/route.ts");
+const { GET, POST } = await import("../../app/api/coronations/route");
+
+type RedisPayload = { result?: unknown; error?: string };
+type RedisCommand = unknown[];
 
 const UUID = "123e4567-e89b-42d3-a456-426614174000";
 const realFetch = globalThis.fetch;
-let calls = [];
-let replyFor = () => ({ result: null });
+let calls: RedisCommand[] = [];
+let replyFor: (body: RedisCommand) => RedisPayload = () => ({ result: null });
 
-function installFetch(handler) {
+function installFetch(handler: (body: RedisCommand, init?: RequestInit) => Response | Promise<Response>): void {
   calls = [];
-  globalThis.fetch = async (url, init) => {
-    const body = JSON.parse(init.body);
+  globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    const body = typeof init?.body === "string" ? (JSON.parse(init.body) as RedisCommand) : [];
     calls.push(body);
     return handler(body, init);
-  };
+  }) as typeof fetch;
 }
 
-function redisReply(payload) {
+function redisReply(payload: RedisPayload): Response {
   return new Response(JSON.stringify(payload), { status: 200, headers: { "Content-Type": "application/json" } });
 }
 
-function postRequest(body, headers = {}) {
-  return new Request("http://localhost/api/coronations", {
+function postRequest(body: unknown, headers: Record<string, string> = {}): NextRequest {
+  return new NextRequest("http://localhost/api/coronations", {
     method: "POST",
     headers: { "Content-Type": "application/json", ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
 
+function setNodeEnv(value: string): void {
+  (process.env as Record<string, string | undefined>).NODE_ENV = value;
+}
+
 beforeEach(() => {
   replyFor = () => ({ result: null });
   installFetch((body) => redisReply(replyFor(body)));
-  process.env.NODE_ENV = "test";
+  setNodeEnv("test");
 });
 
 afterEach(() => {
@@ -64,7 +72,7 @@ describe("GET /api/coronations", () => {
     const res = await GET();
     expect(res.status).toBe(503);
     expect(res.headers.get("retry-after")).toBe("5");
-    const body = await res.json();
+    const body = (await res.json()) as { count: number | null };
     expect(body.count).toBeNull();
     expect(JSON.stringify(body)).not.toContain("secret-ish");
   });
@@ -80,7 +88,7 @@ describe("GET /api/coronations", () => {
 
 describe("POST /api/coronations validation", () => {
   test("rejects non-JSON content type with 415", async () => {
-    const req = new Request("http://localhost/api/coronations", {
+    const req = new NextRequest("http://localhost/api/coronations", {
       method: "POST",
       headers: { "Content-Type": "text/plain" },
       body: JSON.stringify({ delta: 1 }),
@@ -91,7 +99,7 @@ describe("POST /api/coronations validation", () => {
   });
 
   test("rejects CORS-safelisted content-type smuggling with 415", async () => {
-    const req = new Request("http://localhost/api/coronations", {
+    const req = new NextRequest("http://localhost/api/coronations", {
       method: "POST",
       headers: { "Content-Type": "text/plain; x=application/json" },
       body: JSON.stringify({ delta: 1 }),
@@ -153,7 +161,7 @@ describe("POST /api/coronations outcomes", () => {
     replyFor = () => ({ result: [200, 101, 0, 60] });
     const res = await POST(postRequest({ delta: 1 }));
     expect(res.status).toBe(200);
-    expect((await res.json()).count).toBe(101);
+    expect(((await res.json()) as { count: number }).count).toBe(101);
   });
 
   test("duplicate batch passes through duplicate=true", async () => {
@@ -177,14 +185,14 @@ describe("POST /api/coronations outcomes", () => {
   });
 
   test("production without trusted identity fails closed before Redis", async () => {
-    process.env.NODE_ENV = "production";
+    setNodeEnv("production");
     const res = await POST(postRequest({ delta: 1, batchId: UUID }));
     expect(res.status).toBe(503);
     expect(calls.length).toBe(0);
   });
 
   test("production with invalid forwarded IP fails closed", async () => {
-    process.env.NODE_ENV = "production";
+    setNodeEnv("production");
     const res = await POST(postRequest({ delta: 1 }, { "x-vercel-forwarded-for": "not-an-ip" }));
     expect(res.status).toBe(503);
     expect(calls.length).toBe(0);
@@ -198,6 +206,6 @@ describe("POST /api/coronations outcomes", () => {
     });
     const res = await POST(postRequest({ delta: 1 }, { "x-vercel-forwarded-for": "203.0.113.7" }));
     expect(res.status).toBe(503);
-    expect((await res.json()).count).toBeNull();
+    expect(((await res.json()) as { count: number | null }).count).toBeNull();
   });
 });
