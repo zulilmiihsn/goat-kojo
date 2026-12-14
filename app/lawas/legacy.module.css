@@ -1,3 +1,8 @@
+:global(body):has(.poster) {
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
 .poster {
   --paper: #ffe7c0;
   --gold: #ffcb56;
@@ -220,6 +225,29 @@
 @keyframes glow {
   to {
     filter: drop-shadow(0 0 0.5rem #ffc85799);
+  }
+}
+
+@media (max-width: 47.99rem) and (max-aspect-ratio: 11 / 21) {
+  .poster,
+  .art {
+    width: 100%;
+    height: 100dvh;
+    aspect-ratio: auto;
+  }
+
+  .player {
+    width: min(76%, 38dvh);
+    left: 50%;
+    top: 23%;
+    transform: translateX(-50%);
+  }
+
+  .crown {
+    width: min(30%, 15dvh);
+    left: 50%;
+    top: 18%;
+    transform: translateX(-50%);
   }
 }
 

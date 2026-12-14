@@ -98,3 +98,33 @@ for (const viewport of VIEWPORTS) {
     await context.close();
   });
 }
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 412, height: 915 },
+]) {
+  test(`mobile portrait fills viewport edge-to-edge on / and /lawas at ${viewport.width}x${viewport.height}`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    await mockCoronations(page);
+
+    for (const [route, selector] of [
+      ["/", "article"],
+      ["/lawas", "main"],
+    ] as const) {
+      await page.goto(route);
+      const box = await page.locator(selector).boundingBox();
+      expect(box).not.toBeNull();
+      if (box) {
+        expect(Math.round(box.x)).toBe(0);
+        expect(Math.round(box.y)).toBe(0);
+        expect(Math.round(box.width)).toBe(viewport.width);
+        expect(Math.round(box.height)).toBe(viewport.height);
+      }
+      const scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+      expect(scrollHeight).toBeLessThanOrEqual(viewport.height);
+    }
+
+    await context.close();
+  });
+}

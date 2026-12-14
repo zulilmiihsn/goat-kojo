@@ -28,20 +28,6 @@
   margin-inline: auto;
 }
 
-@media (min-width: 48rem) {
-  .preview {
-    --pad-y: 0px;
-  }
-
-  .frame {
-    width: min(100%, calc(100dvh * 480 / 690));
-  }
-
-  .stage {
-    height: 100dvh;
-  }
-}
-
 .posterShell {
   display: block;
 }
@@ -628,4 +614,59 @@
 .infoTrigger:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 0.15rem;
+}
+
+@media (max-width: 47.99rem) and (max-aspect-ratio: 480 / 690) {
+  .preview {
+    --pad-y: 0px;
+    padding: 0;
+  }
+
+  .frame {
+    width: 100%;
+    height: 100dvh;
+  }
+
+  .posterShell,
+  .poster {
+    width: 100%;
+    height: 100%;
+  }
+
+  .poster {
+    outline: 0;
+    box-shadow: none;
+  }
+
+  .stage {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    padding: max(1rem, env(safe-area-inset-top)) 5.6% max(1.25rem, env(safe-area-inset-bottom));
+  }
+
+  .topBar {
+    top: max(0.65rem, env(safe-area-inset-top));
+    left: max(0.75rem, env(safe-area-inset-left));
+  }
+
+  .hero {
+    inset: auto auto -4% 52%;
+    width: min(96%, 46dvh);
+    transform: translateX(-50%);
+  }
+}
+
+@media (min-width: 48rem) {
+  .preview {
+    --pad-y: 0px;
+  }
+
+  .frame {
+    width: min(100%, calc(100dvh * 480 / 690));
+  }
+
+  .stage {
+    height: 100dvh;
+  }
 }
