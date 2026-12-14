@@ -40,7 +40,10 @@ body {
 .poster-heading {
   position: absolute;
   z-index: 2;
-  inset: max(3.25rem, 8%) 5% auto;
+  inset: clamp(2.55rem, 6.8%, 3.5rem) 5% auto;
+  display: grid;
+  justify-items: center;
+  gap: 0.18rem;
   text-align: center;
   pointer-events: none;
 }
@@ -52,18 +55,54 @@ body {
 .poster-heading p,
 .poster-signature p {
   color: #ffda8a;
-  font-family: system-ui, sans-serif;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-family: var(--font-condensed), "Arial Narrow", sans-serif;
+  font-size: clamp(0.8rem, 3.6cqw, 1.02rem);
+  font-weight: 400;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
+  text-shadow: 0 2px 6px #180605e0;
+}
+
+.poster-heading p {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+}
+
+.poster-heading p::before,
+.poster-heading p::after {
+  width: clamp(0.85rem, 4.5cqw, 1.6rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffda8ab8, transparent);
+  content: "";
 }
 
 .poster-heading h1 {
-  font-size: min(17cqw, 7rem);
-  letter-spacing: 0.005em;
-  line-height: 0.95;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.9rem, 13.5cqw, 3.85rem);
+  font-weight: 400;
+  letter-spacing: 0.055em;
+  line-height: 0.96;
   text-transform: uppercase;
+}
+
+.poster-heading .poster-text-hotspot {
+  display: inline-block;
+  padding-inline: 0.06em;
+  background: linear-gradient(180deg, #fff8df 0%, #ffd877 54%, #df942e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.06em 0 #5b140d) drop-shadow(0 0.14em 0.16em #180504e6);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms ease;
+}
+
+.poster-heading .poster-text-hotspot:hover {
+  filter: brightness(1.08) drop-shadow(0 0.06em 0 #5b140d) drop-shadow(0 0.18em 0.24em #180504f2);
+}
+
+.poster-heading .poster-text-hotspot:active {
+  transform: scale(0.98);
 }
 
 .poster-art > img,

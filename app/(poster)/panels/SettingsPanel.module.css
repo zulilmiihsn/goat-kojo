@@ -6,7 +6,7 @@
 }
 
 .settingsDeck::before {
-  inset: -14% -8%;
+  inset: -14% -8% 0;
 }
 
 .sealGrid {
